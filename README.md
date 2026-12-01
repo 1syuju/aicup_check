@@ -12,10 +12,10 @@
 | 項目 | 位置 |
 | --- | --- |
 | QR Code 指向的固定網址 | https://1syuju.github.io/aicup_check/ |
-| QR Code 圖檔 | `checkin_qr_fixed.png`（不在 repo 裡，向負責人索取） |
+| QR Code 圖檔 | `checkin_qr_fixed.png`（不在 repo 裡） |
 | 轉址頁 | `docs/index.html`（GitHub Pages：`master` 分支的 `/docs`） |
 | 專案資料夾（server） | `~/aicup2025_1` |
-| 報到網站 | 通道網址 + `/checkin`，後台為 `/admin` |
+| 報到網站 | 通道網址 + `/checkin` |
 
 ## 啟動與關閉
 
@@ -35,7 +35,7 @@ cd ~/aicup2025_1
 
 看到 ✅ 就代表 QR Code 可以用了。
 
-## 第一次設定（只做一次）
+## 設定
 
 1. **下載 cloudflared**
 
@@ -44,18 +44,10 @@ cd ~/aicup2025_1
    chmod +x ~/cloudflared
    ```
 
-2. **建立 GitHub token**：到 https://github.com/settings/personal-access-tokens/new
-   - Repository access：**Only select repositories** → `aicup_check`
-   - Permissions → Repository permissions → **Contents: Read and write**
-   - Expiration：活動結束後幾天
+2. **GitHub token**：
+   - Expiration：4/5
 
-3. **把 token 存在 server 上**（不要貼到任何對話或放進 repo）
-
-   ```bash
-   read -s -p "貼上 token 後按 Enter：" T; echo "$T" > ~/.aicup_github_token; unset T; echo
-   chmod 600 ~/.aicup_github_token
-   wc -c ~/.aicup_github_token          # 約 90–95 才正確
-   ```
+3. **token 已存在 server 上**
 
 4. **設定 `.env`**（不在 repo 裡）：`ADMIN_PASSWORD`、`SECRET_KEY` 等
 
@@ -72,23 +64,15 @@ cd ~/aicup2025_1
 | `⚠️ 已更新但 Pages 還沒生效` | GitHub Pages 部署較慢 | 過幾分鐘再掃 QR Code |
 | 啟動失敗、顯示錯誤訊息 | 看輸出的 log | `tail -20 logs/error.log`、`tail -20 ~/cloudflared.log` |
 
-自動更新失敗時，也可以手動改：在 GitHub 網頁編輯 `docs/index.html`，把 3 處 `https://xxxx.trycloudflare.com` 換成新網址後 Commit。
-
 ## 活動當天
 
 - [ ] 活動前一天執行 `./start.sh`，之後**不要執行 `./stop.sh`**，通道不關網址就不會變
 - [ ] 當天早上掃一次 QR Code，確認打得開報到頁
 - [ ] 後台 `/admin` 確認沒有殘留的測試報到紀錄
 - [ ] 備份資料庫：`cp instance/checkin.db backup/checkin_$(date +%m%d_%H%M).db`
-- [ ] 報到台準備紙本名單，系統故障時改用人工勾選
 
 ## 活動結束後
 
 1. 後台匯出報到名單（`/export`），並備份資料庫
 2. `./stop.sh`
 3. 刪除 token：`rm ~/.aicup_github_token`，並在 https://github.com/settings/personal-access-tokens 刪除
-
-## 注意事項
-
-- `.env`、`config.env`、`guest_final.xlsx`、`instance/checkin.db` 含密碼和個資，已列在 `.gitignore`，**不要 commit**
-- 不要用 `python3 -m http.server`，它會把整個資料夾（含密碼和名單）公開給所有人下載
