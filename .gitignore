@@ -53,3 +53,8 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.temp
+
+# Secrets / personal data
+config.env
+guest_final.xlsx
+*.xlsx
